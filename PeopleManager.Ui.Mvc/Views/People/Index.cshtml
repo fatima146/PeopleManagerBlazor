@@ -1,0 +1,68 @@
+﻿@model IList<PersonResult>
+
+@{
+    ViewData["Title"] = "People Management";
+}
+
+<h1>@ViewBag.Title</h1>
+
+<a asp-action="Create" class="btn btn-primary">New Person</a>
+<table class="table table-striped">
+    <thead>
+    <th>First name</th>
+    <th>Last name</th>
+    <th>Email</th>
+    <th>Function</th>
+    <th>Actions</th>
+    </thead>
+    <tbody>
+    @foreach (var person in Model)
+    {
+        <partial name="PersonRowPartial" model="person"/>
+    }
+    </tbody>
+</table>
+
+
+@section Modals
+{
+
+    <!-- Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="deleteModalLabel">Delete Person</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this person?</p>
+                </div>
+                <div class="modal-footer">
+                    <form asp-action="DeleteConfirmed" method="post">
+                        <input type="hidden" name="Id" />
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                        <button type="submit" class="btn btn-primary">Yes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts
+{
+    <script>
+        $(function(){
+            $("[data-type='deleteButton']").on("click", function(){
+
+                let id = $(this).data("id");
+
+                let input = $("input[name='Id']", "#deleteModal")
+
+                $(input).val(id);
+
+            });
+        });
+    </script>
+}

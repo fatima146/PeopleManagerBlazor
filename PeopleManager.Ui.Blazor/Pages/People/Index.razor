@@ -1,0 +1,116 @@
+﻿@using Microsoft.AspNetCore.Authorization
+
+@attribute [Route(AppRoutes.People.Index)]
+@attribute [Authorize]
+
+@inject PersonSdkService PersonSdkService
+
+@inject IDialogService DialogService
+
+
+<PageTitle>People</PageTitle>
+
+<MudText Typo="Typo.h3">Manage People</MudText>
+
+@if (People is null)
+{
+    <MudOverlay Visible="true" DarkBackground="true" ZIndex="9999">
+        <MudProgressCircular Color="Color.Secondary" Indeterminate="true" />
+    </MudOverlay>
+}
+else
+{
+    <MudButton Color="Color.Primary" Href="@AppRoutes.People.Create">New Person</MudButton>
+
+    <MudTable Items="People">
+        <HeaderContent>
+            <MudTh>First name</MudTh>
+            <MudTh>Last name</MudTh>
+            <MudTh>Email</MudTh>
+            <MudTh>Function</MudTh>
+            <MudTh>Actions</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.FirstName</MudTd>
+            <MudTd>@context.LastName</MudTd>
+            <MudTd>
+                @if (string.IsNullOrWhiteSpace(context.Email))
+                {
+                    @: No Email
+                }
+                else
+                {
+                    @context.Email
+                }
+            </MudTd>
+            <MudTd>
+                @if (string.IsNullOrWhiteSpace(context.FunctionName))
+                {
+                    @: No Function
+                }
+                else
+                {
+                    @context.FunctionName
+                }
+            </MudTd>
+            <MudTd>
+                <MudButton Href="@AppRoutes.People.GetEditUrl(context.Id)"
+                           StartIcon="@Icons.Material.Filled.Edit"
+                           Color="Color.Primary">
+                    Edit
+                </MudButton>
+                <MudButton StartIcon="@Icons.Material.Filled.Delete"
+                           Color="Color.Error"
+                           OnClick="() => ShowDeleteDialog(context.Id)">
+                    Delete
+                </MudButton>
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+}
+
+
+@code {
+    private IList<PersonResult>? People { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        await LoadPeople();
+        await base.OnInitializedAsync();
+    }
+
+    private async Task LoadPeople()
+    {
+        var result = await PersonSdkService.Find(new Paging { Limit = 1000 });
+
+        if (result.IsSuccess && result.Data is not null)
+        {
+            People = result.Data.ToList();
+        }
+    }
+    
+    private async Task ShowDeleteDialog(int id)
+    {
+        var parameters = new DialogParameters<DeleteDialog> { { x => x.Id, id } };
+
+
+        var deleteDialog = await DialogService.ShowAsync<DeleteDialog>("Delete Person", parameters);
+        var result = await deleteDialog.Result;
+
+        if (result is not null && !result.Canceled)
+        {
+            await Delete(id);
+        }
+    }
+
+    private async Task Delete(int id)
+    {
+        var result = await PersonSdkService.Delete(id);
+
+        if (result.IsSuccess)
+        {
+            await LoadPeople();
+        }
+    }
+}

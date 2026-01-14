@@ -1,0 +1,65 @@
+﻿@attribute [Route(AppRoutes.Dashboard.Index)]
+
+@inject PersonSdkService PersonSdkService
+
+@inject NavigationManager NavigationManager
+
+<PageTitle>People Manager</PageTitle>
+
+<MudButton OnClick="LoadPeople">Reload</MudButton>
+
+
+@if (People is null)
+{
+    <MudOverlay Visible="true" DarkBackground="true" ZIndex="9999">
+        <MudProgressCircular Color="Color.Secondary" Indeterminate="true" />
+    </MudOverlay>
+}
+else
+{
+    <div style="display:flex;flex-wrap: wrap;">
+        @foreach (var person in People)
+        {
+            var emailUrl = $"mailto:{person.Email}";
+
+            <div style="width:33%;">
+                <MudCard style="margin:5px;">
+                    <MudCardContent>
+                        <MudText>@person.FirstName @person.LastName</MudText>
+                        <MudLink Href="@emailUrl">@person.Email</MudLink>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudButton Variant="Variant.Text" Color="Color.Primary" Href="@AppRoutes.Dashboard.GetDetailsUrl(person.Id)">Details</MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </div>
+        }
+    </div>
+}
+
+@code {
+
+    private IList<PersonResult>? People { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPeople();
+        await base.OnInitializedAsync();
+    }
+
+    private async Task LoadPeople()
+    {
+        var result = await PersonSdkService.Find(new Paging { Limit = 100 });
+
+        if (result.IsSuccess && result.Data is not null)
+        {
+            People = result.Data.ToList();
+        }
+    }
+
+    private void NavigateToDetails(int id)
+    {
+        NavigationManager.NavigateTo($"/detail/{id}", true);
+    }
+
+}

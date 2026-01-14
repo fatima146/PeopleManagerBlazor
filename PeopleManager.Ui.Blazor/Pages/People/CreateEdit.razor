@@ -1,0 +1,47 @@
+﻿@inject FunctionSdkService FunctionSdkService
+
+@if (Model is not null 
+     && Functions is not null)
+{
+    <div>
+        <label>
+            First name:
+            <InputText @bind-Value="Model.FirstName"/>
+        </label>
+    </div>
+    <div>
+        <label>
+            Last name:
+            <InputText @bind-Value="Model.LastName"/>
+        </label>
+    </div>
+    <div>
+        <label>
+            Email:
+            <InputText @bind-Value="Model.Email"/>
+        </label>
+    </div>
+    <div>
+        <label>
+            Function:
+
+            <InputSelect @bind-Value="Model.FunctionId">
+                <option value="No function"></option>
+                @foreach (var function in Functions)
+                {
+                    <option value="@function.Id">@function.Name</option>
+                }
+            </InputSelect>
+
+        </label>
+    </div>
+}
+
+
+@code {
+    [Parameter]
+    public IList<FunctionResult>? Functions { get; set; }
+
+    [Parameter]
+    public PersonRequest? Model { get; set; }
+}

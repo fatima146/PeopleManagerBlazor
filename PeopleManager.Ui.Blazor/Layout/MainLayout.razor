@@ -1,0 +1,62 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Vives.Security
+@inherits LayoutComponentBase
+
+@inject ITokenStore TokenStore
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar>
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => IsDrawerOpen = !IsDrawerOpen)" />
+        People Manager
+    </MudAppBar>
+    <MudDrawer @bind-Open="@IsDrawerOpen">
+        <MudNavLink Href="@AppRoutes.Dashboard.Index"
+                    Icon="@Icons.Material.Filled.Dashboard"
+                    Match="NavLinkMatch.All">Dashboard</MudNavLink>
+        <MudNavLink Href="@AppRoutes.People.Index"
+                    Icon="@Icons.Material.Filled.People"
+                    Match="NavLinkMatch.Prefix">People</MudNavLink>
+        <MudDivider></MudDivider>
+        <AuthorizeView >
+            <Authorized>
+                <MudNavLink Icon="@Icons.Material.Filled.Logout"
+                            Match="NavLinkMatch.Prefix" 
+                            OnClick="SignOut">Sign Out</MudNavLink>
+            </Authorized>
+            <NotAuthorized>
+                <MudNavLink Href="@AppRoutes.Account.SignIn"
+                            Icon="@Icons.Material.Filled.Login"
+                            Match="NavLinkMatch.Prefix">Sign In</MudNavLink>
+                <MudNavLink Href="@AppRoutes.Account.Register"
+                            Icon="@Icons.Material.Filled.AppRegistration"
+                            Match="NavLinkMatch.Prefix">Register</MudNavLink>
+            </NotAuthorized>
+        </AuthorizeView>
+        
+    </MudDrawer>
+    <MudMainContent>
+        <MudContainer>
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool IsDrawerOpen { get; set; } = true;
+
+    private async Task SignOut()
+    {
+        await TokenStore.Clear();
+        await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        
+        NavigationManager.NavigateTo(AppRoutes.Dashboard.Index);
+
+    }
+}

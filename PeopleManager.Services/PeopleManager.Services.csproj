@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PeopleManager.Dto\PeopleManager.Dto.csproj" />
+    <ProjectReference Include="..\PeopleManager.Model\PeopleManager.Model.csproj" />
+    <ProjectReference Include="..\PeopleManager.Repository\PeopleManager.Repository.csproj" />
+    <ProjectReference Include="..\Vives.Security\Vives.Security.csproj" />
+    <ProjectReference Include="..\Vives.Services.Model\Vives.Services.Model.csproj" />
+  </ItemGroup>
+
+</Project>

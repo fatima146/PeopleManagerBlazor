@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Sdk Name="Aspire.AppHost.Sdk" Version="9.3.1" />
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>3cc603da-bf7e-4e63-9b0f-5ddae7a0158a</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="13.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PeopleManager.Api\PeopleManager.Api.csproj" />
+    <ProjectReference Include="..\PeopleManager.Ui.Blazor\PeopleManager.Ui.Blazor.csproj" />
+    <ProjectReference Include="..\PeopleManager.Ui.Mvc\PeopleManager.Ui.Mvc.csproj" />
+  </ItemGroup>
+
+</Project>

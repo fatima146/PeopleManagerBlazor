@@ -1,0 +1,22 @@
+﻿@using System.Web
+@using PeopleManager.Ui.Mvc.Extensions
+@model FunctionResult
+
+<tr>
+    <td>@Model.Name</td>
+    <td>@Model.Description?.Truncate()</td>
+    <td>@Model.NumberOfPeople</td>
+    <td>
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <!-- Button trigger modal -->
+        <button type="button" 
+                class="btn btn-danger" 
+                data-bs-toggle="modal" 
+                data-bs-target="#deleteModal"
+                data-id="@Model.Id"
+                data-type="deleteButton"
+                data-name="@HttpUtility.HtmlAttributeEncode(Model.Name)">
+            Delete
+        </button>
+    </td>
+</tr>

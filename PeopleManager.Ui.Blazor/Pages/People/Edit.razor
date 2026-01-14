@@ -1,0 +1,99 @@
+﻿@using Microsoft.AspNetCore.Authorization
+
+@attribute [Route(AppRoutes.People.Edit)]
+@attribute [Authorize]
+
+@inject PersonSdkService PersonSdkService
+@inject FunctionSdkService FunctionSdkService
+
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
+
+<PageTitle>Edit Person</PageTitle>
+
+<MudText Typo="Typo.h3">Edit Person</MudText>
+@if (Model is null || Functions is null)
+{
+    <MudOverlay Visible="true" DarkBackground="true" ZIndex="9999">
+        <MudProgressCircular Color="Color.Secondary" Indeterminate="true" />
+    </MudOverlay>
+}
+else
+{
+    <EditForm Model="Model" OnValidSubmit="Submit">
+        <ValidationSummary></ValidationSummary>
+        <DataAnnotationsValidator></DataAnnotationsValidator>
+
+        <CreateEdit Model="Model" Functions="Functions"/>
+
+        <MudButton Href="@AppRoutes.People.Index"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.ArrowLeft">
+            Back
+        </MudButton>
+
+        <MudButton ButtonType="ButtonType.Submit" 
+                   StartIcon="@Icons.Material.Filled.Save"
+                   Color="Color.Primary">Save</MudButton>
+    </EditForm>
+}
+
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private PersonRequest? Model { get; set; }
+    private IList<FunctionResult>? Functions { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await PersonSdkService.Get(Id);
+        if (result is not null)
+        {
+            Model = new PersonRequest
+                {
+                    FirstName = result.FirstName,
+                    LastName = result.LastName,
+                    Email = result.Email,
+                    FunctionId = result.FunctionId
+                };
+        }
+        await LoadFunctions();
+
+        await base.OnInitializedAsync();
+    }
+
+    private async Task Submit()
+    {
+        if (Model is null)
+        {
+            return;
+        }
+        var result = await PersonSdkService.Update(Id, Model);
+
+        if (!result.IsSuccess)
+        {
+            var snackbarHtml = "<div>Failed to edit Person</div><ul>"; 
+            @foreach(var error in result.Messages)
+            {
+                snackbarHtml = $"{snackbarHtml}<li>{error.Description}</li>";
+            }
+
+            snackbarHtml = $"{snackbarHtml}</ul>";
+            Snackbar.Add(new MarkupString(snackbarHtml));
+            return;
+        }
+
+        NavigationManager.NavigateTo("/people");
+    }
+
+    private async Task LoadFunctions()
+    {
+        var result = await FunctionSdkService.Find(new Paging { Limit = 1000 });
+        if (result.IsSuccess && result.Data is not null)
+        {
+            Functions = result.Data.ToList();
+        }
+    }
+}

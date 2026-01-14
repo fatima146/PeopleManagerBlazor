@@ -1,0 +1,134 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Vives.Security
+@* @page AppRoutes.People.Create *@
+@attribute [Route(AppRoutes.Account.SignIn)]
+@layout EmptyLayout
+
+@inject IdentitySdkService IdentitySdkService
+
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
+@inject ITokenStore TokenStore
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Sign In</PageTitle>
+
+<MudText Typo="Typo.h3">Sign In</MudText>
+@if (Model is null)
+{
+    <MudOverlay Visible="true" DarkBackground="true" ZIndex="9999">
+        <MudProgressCircular Color="Color.Secondary" Indeterminate="true" />
+    </MudOverlay>
+}
+else
+{
+    <EditForm Model="Model" OnValidSubmit="Submit">
+        <ValidationSummary></ValidationSummary>
+        <DataAnnotationsValidator></DataAnnotationsValidator>
+
+        @if (Model is not null)
+        {
+            <MudPaper Elevation="0" Class="form-group mb-3">
+                <MudPaper Elevation="0" Class="input-group">
+                    <MudTextField Label="Email" @bind-Value="Model.Email" Variant="Variant.Text"></MudTextField>
+                </MudPaper>
+                <ValidationMessage For="() => Model.Email"></ValidationMessage>
+            </MudPaper>
+            <MudPaper Elevation="0" Class="form-group mb-3">
+                <MudPaper Elevation="0" Class="input-group">
+                    <MudTextField @bind-Value="Model.Password" 
+                                  Label="Password" 
+                                  Variant="Variant.Text" 
+                                  InputType="@PasswordInput" 
+                                  Adornment="Adornment.End" 
+                                  AdornmentIcon="@PasswordInputIcon" 
+                                  OnAdornmentClick="TogglePasswordVisibility" 
+                                  AdornmentAriaLabel="Show Password" />
+                </MudPaper>
+                <ValidationMessage For="() => Model.Password"></ValidationMessage>
+            </MudPaper>
+            <MudPaper Elevation="0">
+                <MudButton Variant="Variant.Filled" 
+                           ButtonType="ButtonType.Submit" 
+                           Color="Color.Primary" 
+                           FullWidth="true">
+                    Sign In
+                </MudButton>
+            </MudPaper>
+            <MudPaper Elevation="0">
+                <MudLink Href="@AppRoutes.Account.Register">I don't have an account yet.</MudLink>
+            </MudPaper>
+
+        }
+
+    </EditForm>
+}
+
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    private bool IsShow { get; set; } = false;
+    private SignInRequest? Model { get; set; }
+    private InputType PasswordInput { get; set; } = InputType.Password;
+    private string? PasswordInputIcon { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Model = new SignInRequest()
+        {
+            Email = string.Empty,
+            Password = string.Empty
+        };
+        
+        await base.OnInitializedAsync();
+    }
+
+    private async Task Submit()
+    {
+        if (Model is null)
+        {
+            return;
+        }
+        var result = await IdentitySdkService.SignIn(Model);
+
+        if (!result.IsSuccess || string.IsNullOrWhiteSpace(result.Token))
+        {
+            var snackbarHtml = "<div>Failed to sign in</div><ul>";
+            @foreach (var error in result.Messages)
+            {
+                snackbarHtml = $"{snackbarHtml}<li>{error.Description}</li>";
+            }
+
+            snackbarHtml = $"{snackbarHtml}</ul>";
+            Snackbar.Add(new MarkupString(snackbarHtml));
+            return;
+        }
+
+
+        await TokenStore.SetToken(result.Token);
+        await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        var returnUrl = !string.IsNullOrWhiteSpace(ReturnUrl) ? ReturnUrl : AppRoutes.Dashboard.Index;
+
+        NavigationManager.NavigateTo(returnUrl);
+    }
+
+    private void TogglePasswordVisibility()
+    {
+        @if (IsShow)
+        {
+            IsShow = false;
+            PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+            PasswordInput = InputType.Password;
+        }
+        else
+        {
+            IsShow = true;
+            PasswordInputIcon = Icons.Material.Filled.Visibility;
+            PasswordInput = InputType.Text;
+        }
+    }
+}
